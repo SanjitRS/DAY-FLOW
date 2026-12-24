@@ -1,0 +1,6 @@
+{
+  "name": "DataWiz Events — NMIT",
+  "description": "Interactive festival-style archive and event pass showcase for DataWiz NMIT, featuring draggable polaroids, flip-to-reveal lanyard passes, ODOO × NMIT scenes, and Wizalyse photo deck.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
