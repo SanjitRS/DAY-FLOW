@@ -1,27 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  /* Color Palette — faithful to DataWiz_Events.html */
-  --color-electric-violet: #5B2EFF;
-  --color-on-electric-violet: #FFFFFF;
-  --color-acid-lime: #D7FF3F;
-  --color-on-acid-lime: #120B2E;
-  --color-hot-coral: #FF5C7A;
-  --color-on-hot-coral: #120B2E;
-  --color-ink: #120B2E;
-  --color-on-ink: #FFFFFF;
-  --color-surface: #FFFFFF;
-  --color-on-surface: #120B2E;
-  --color-surface-muted: #F4EEFF;
-  --color-on-surface-muted: #120B2E;
+  /* Official DATAWIZ-CLUB-WEBSITE palette (punithvgowda/DATAWIZ-CLUB-WEBSITE) */
+  --color-brand-primary: #9333ea;
+  --color-brand-secondary: #2449db;
+  --color-brand-accent: #38bdf8;
+  --color-brand-light: #a855f7;
+  --color-brand-dark: #5818a8;
 
-  /* Typography Families */
-  --font-display: "Syne", sans-serif;
-  --font-headline: "Syne", sans-serif;
-  --font-body: "Manrope", sans-serif;
-  --font-label: "Manrope", sans-serif;
+  --color-page: #09090f;
+  --color-content: #ffffff;
+  --color-muted: #b8b4c7;
+  --color-line: #38234e;
 
-  /* Type Scale */
+  /* Mapped Events Page theme tokens (same layout & interactions, club theme only) */
+  --color-electric-violet: #09090f;
+  --color-on-electric-violet: #ffffff;
+  --color-acid-lime: #9333ea;
+  --color-on-acid-lime: #ffffff;
+  --color-hot-coral: #2449db;
+  --color-on-hot-coral: #ffffff;
+  --color-ink: #38234e;
+  --color-on-ink: #ffffff;
+  --color-surface: #15101f;
+  --color-on-surface: #ffffff;
+  --color-surface-muted: #1f1633;
+  --color-on-surface-muted: #b8b4c7;
+
+  /* Official DATAWIZ-CLUB-WEBSITE typography */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-headline: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: "Inter", system-ui, sans-serif;
+
+  /* Type Scale (unchanged structure) */
   --text-display-xl: 96px;
   --text-display-xl--line-height: 0.95;
   --text-display-xl--letter-spacing: -2.5px;
@@ -126,6 +139,13 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-page);
+  color: var(--color-content);
+  font-family: var(--font-sans);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -18,9 +18,6 @@ import { LanyardBadge } from './components/LanyardBadge';
 import { WinnersStage } from './components/WinnersStage';
 import { ResilientImage } from './components/ResilientImage';
 import { PhotoLightbox, type LightboxPhoto } from './components/PhotoLightbox';
-import { JoinPassModal, type ClaimedPass } from './components/JoinPassModal';
-
-const PASS_STORAGE_KEY = 'datawiz_nmit_claimed_pass_v1';
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -32,26 +29,6 @@ function useIsMobile() {
     return () => mq.removeEventListener('change', update);
   }, []);
   return isMobile;
-}
-
-function loadClaimedPass(): ClaimedPass | null {
-  try {
-    const raw = localStorage.getItem(PASS_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<ClaimedPass>;
-    if (parsed && typeof parsed.name === 'string' && typeof parsed.passCode === 'string') {
-      return {
-        name: parsed.name,
-        usn: typeof parsed.usn === 'string' ? parsed.usn : '',
-        track: typeof parsed.track === 'string' ? parsed.track : 'Data & Analytics',
-        passCode: parsed.passCode,
-        claimedAt: typeof parsed.claimedAt === 'string' ? parsed.claimedAt : '',
-      };
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 export default function App() {
@@ -71,9 +48,6 @@ export default function App() {
     index: number;
   } | null>(null);
 
-  const [claimedPass, setClaimedPass] = useState<ClaimedPass | null>(() => loadClaimedPass());
-  const [joinModalOpen, setJoinModalOpen] = useState(false);
-
   const heroRef = useRef<HTMLElement>(null);
 
   const scrollToSection = useCallback(
@@ -84,9 +58,14 @@ export default function App() {
     [shouldReduceMotion],
   );
 
-  const nextPhoto = () => setStackIndex((i) => (i + 1) % WIZALYSE_PHOTOS.length);
-  const prevPhoto = () =>
+  const nextPhoto = () => {
+    if (WIZALYSE_PHOTOS.length === 0) return;
+    setStackIndex((i) => (i + 1) % WIZALYSE_PHOTOS.length);
+  };
+  const prevPhoto = () => {
+    if (WIZALYSE_PHOTOS.length === 0) return;
     setStackIndex((i) => (i - 1 + WIZALYSE_PHOTOS.length) % WIZALYSE_PHOTOS.length);
+  };
 
   const bringPolaroidToFront = (id: string) => {
     setPolaroidOrder((prev) => [...prev.filter((item) => item !== id), id]);
@@ -96,24 +75,6 @@ export default function App() {
     setPolaroidOrder(POLAROIDS.map((p) => p.id));
     setHasDraggedPolaroid(false);
     setPolaroidResetKey((k) => k + 1);
-  };
-
-  const handleClaimPass = (pass: ClaimedPass) => {
-    setClaimedPass(pass);
-    try {
-      localStorage.setItem(PASS_STORAGE_KEY, JSON.stringify(pass));
-    } catch {
-      // Ignore storage quota errors in restricted sandboxes
-    }
-  };
-
-  const handleResetPass = () => {
-    setClaimedPass(null);
-    try {
-      localStorage.removeItem(PASS_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
   };
 
   const openLightbox = (photos: LightboxPhoto[], index: number) => {
@@ -131,9 +92,16 @@ export default function App() {
             <button
               type="button"
               onClick={() => scrollToSection('opening-stage')}
-              className="font-headline text-headline-md uppercase tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-surface rounded-sm"
+              className="inline-flex items-center gap-gutter-sm font-headline text-headline-md uppercase tracking-tight whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-surface rounded-sm"
             >
-              DATAWIZ • NMIT
+              <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white border-2 border-ink p-1 shrink-0 overflow-hidden">
+                <img
+                  src="/datawiz-logo.png"
+                  alt="DataWiz logo"
+                  className="w-full h-full object-contain"
+                />
+              </span>
+              <span>DATAWIZ • NMIT</span>
             </button>
             <button
               type="button"
@@ -152,10 +120,10 @@ export default function App() {
             ref={heroRef}
             className="relative bg-electric-violet text-on-electric-violet py-section px-page-margin overflow-hidden border-b-4 border-ink"
           >
-            <div className="max-w-7xl mx-auto relative min-h-[520px] md:min-h-[640px] flex flex-col justify-center items-center gap-gutter-xl">
+            <div className="max-w-7xl mx-auto relative min-h-[580px] md:min-h-[720px] flex flex-col justify-center items-center gap-gutter-lg">
               <ChunkyBurst className="w-16 h-16 text-acid-lime self-start" />
 
-              <h1 className="font-headline text-display-xl-mobile md:text-display-xl uppercase text-center text-balance z-10 w-full">
+              <h1 className="font-headline text-[30px] sm:text-[44px] md:text-[58px] lg:text-[68px] font-extrabold leading-[0.98] tracking-[-0.03em] uppercase text-center text-balance z-10 w-full max-w-3xl">
                 WE WERE THERE.
               </h1>
 
@@ -213,7 +181,7 @@ export default function App() {
                           POLAROIDS.findIndex((p) => p.id === item.id),
                         )
                       }
-                      className={`snap-center shrink-0 w-52 md:w-56 bg-surface text-on-surface rounded-md border-2 border-ink p-gutter-sm flex flex-col gap-gutter-xs ${
+                      className={`snap-center shrink-0 w-64 sm:w-72 md:w-72 lg:w-80 bg-white text-[#15101f] rounded-md border-2 border-white shadow-[0_14px_30px_rgba(147,51,234,0.28)] p-gutter-sm pb-3 flex flex-col gap-gutter-xs ${
                         !isMobile ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                       }`}
                     >
@@ -222,9 +190,9 @@ export default function App() {
                         alt={item.alt}
                         fallbackLabel={item.caption}
                         draggable={false}
-                        className="w-full h-40 object-cover rounded-sm border border-ink pointer-events-none"
+                        className="w-full h-48 md:h-52 lg:h-56 object-cover rounded-sm border border-[#15101f]/15 pointer-events-none"
                       />
-                      <figcaption className="font-body text-label-sm text-on-surface uppercase">
+                      <figcaption className="font-body text-label-sm text-[#15101f] uppercase">
                         {item.caption}
                       </figcaption>
                     </motion.figure>
@@ -358,9 +326,25 @@ export default function App() {
             id="spotlight-wizalyse"
             className="bg-hot-coral text-on-hot-coral py-section px-page-margin border-b-4 border-ink"
           >
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-              <div className="lg:col-span-6 flex flex-col gap-gutter-lg">
-                <span className="inline-flex items-center self-start px-gutter-md py-gutter-xs rounded-full bg-ink text-on-ink border-2 border-ink font-body font-bold uppercase whitespace-nowrap">
+            <div
+              className={`max-w-7xl mx-auto ${
+                WIZALYSE_PHOTOS.length > 0
+                  ? 'grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center'
+                  : 'flex flex-col items-center text-center'
+              }`}
+            >
+              <div
+                className={`${
+                  WIZALYSE_PHOTOS.length > 0
+                    ? 'lg:col-span-6 flex flex-col gap-gutter-lg'
+                    : 'flex flex-col items-center gap-gutter-lg max-w-4xl'
+                }`}
+              >
+                <span
+                  className={`inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-ink text-on-ink border-2 border-ink font-body font-bold uppercase whitespace-nowrap ${
+                    WIZALYSE_PHOTOS.length > 0 ? 'self-start' : 'self-center'
+                  }`}
+                >
                   <span className="text-label-sm">NMIT Spotlight</span>
                 </span>
 
@@ -369,90 +353,96 @@ export default function App() {
                 </h2>
 
                 <p className="font-body text-body-lg text-on-hot-coral max-w-sm">
-                  Data stories pitched live on stage. Swipe the stack.
+                  {WIZALYSE_PHOTOS.length > 0
+                    ? 'Data stories pitched live on stage. Swipe the stack.'
+                    : 'Data stories pitched live on stage.'}
                 </p>
 
-                <div className="flex items-center gap-gutter-md">
-                  <button
-                    type="button"
-                    onClick={prevPhoto}
-                    aria-label="Previous Wizalyse photo"
-                    className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface text-on-surface border-2 border-ink transition-transform duration-button-press ease-button-press hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink cursor-pointer"
-                  >
-                    <ArrowLeft className="w-5 h-5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextPhoto}
-                    aria-label="Next Wizalyse photo"
-                    className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface text-on-surface border-2 border-ink transition-transform duration-button-press ease-button-press hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink cursor-pointer"
-                  >
-                    <ArrowRight className="w-5 h-5" aria-hidden="true" />
-                  </button>
-                  <span className="font-body text-label-lg text-on-hot-coral tabular-nums">
-                    {stackIndex + 1} / {WIZALYSE_PHOTOS.length}
-                  </span>
-                </div>
+                {WIZALYSE_PHOTOS.length > 0 && (
+                  <div className="flex items-center gap-gutter-md">
+                    <button
+                      type="button"
+                      onClick={prevPhoto}
+                      aria-label="Previous Wizalyse photo"
+                      className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface text-on-surface border-2 border-ink transition-transform duration-button-press ease-button-press hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink cursor-pointer"
+                    >
+                      <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextPhoto}
+                      aria-label="Next Wizalyse photo"
+                      className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface text-on-surface border-2 border-ink transition-transform duration-button-press ease-button-press hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink cursor-pointer"
+                    >
+                      <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <span className="font-body text-label-lg text-on-hot-coral tabular-nums">
+                      {stackIndex + 1} / {WIZALYSE_PHOTOS.length}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Swipeable Photo Stack */}
-              <div className="lg:col-span-6 flex justify-center">
-                <div className="relative w-full max-w-sm h-[420px]">
-                  <AnimatePresence mode="popLayout">
-                    {WIZALYSE_PHOTOS.map((photo, idx) => {
-                      const offset =
-                        (idx - stackIndex + WIZALYSE_PHOTOS.length) % WIZALYSE_PHOTOS.length;
-                      if (offset > 2) return null;
-                      const isTop = offset === 0;
-                      return (
-                        <motion.figure
-                          key={photo.id}
-                          style={{ zIndex: 30 - offset * 10 }}
-                          initial={
-                            shouldReduceMotion
-                              ? { opacity: 1 }
-                              : { scale: 0.94, y: 16, opacity: 0.8 }
-                          }
-                          animate={{
-                            scale: 1 - offset * 0.05,
-                            y: offset * 14,
-                            rotate: offset === 0 ? 0 : offset === 1 ? 3 : -3,
-                            opacity: 1,
-                          }}
-                          exit={
-                            shouldReduceMotion
-                              ? { opacity: 0 }
-                              : { x: 220, opacity: 0, rotate: 8 }
-                          }
-                          drag={isTop && !shouldReduceMotion ? 'x' : false}
-                          dragConstraints={{ left: 0, right: 0 }}
-                          onDragEnd={(_e, info) => {
-                            if (Math.abs(info.offset.x) > 70) {
-                              if (info.offset.x > 0) nextPhoto();
-                              else prevPhoto();
+              {/* Swipeable Photo Stack (hidden when no Wizalyse photos are available) */}
+              {WIZALYSE_PHOTOS.length > 0 && (
+                <div className="lg:col-span-6 flex justify-center">
+                  <div className="relative w-full max-w-sm h-[420px]">
+                    <AnimatePresence mode="popLayout">
+                      {WIZALYSE_PHOTOS.map((photo, idx) => {
+                        const offset =
+                          (idx - stackIndex + WIZALYSE_PHOTOS.length) % WIZALYSE_PHOTOS.length;
+                        if (offset > 2) return null;
+                        const isTop = offset === 0;
+                        return (
+                          <motion.figure
+                            key={photo.id}
+                            style={{ zIndex: 30 - offset * 10 }}
+                            initial={
+                              shouldReduceMotion
+                                ? { opacity: 1 }
+                                : { scale: 0.94, y: 16, opacity: 0.8 }
                             }
-                          }}
-                          onClick={isTop ? nextPhoto : undefined}
-                          className={`absolute inset-0 bg-surface text-on-surface rounded-lg border-2 border-ink p-gutter-md flex flex-col justify-between gap-gutter-sm ${
-                            isTop ? 'cursor-grab active:cursor-grabbing' : ''
-                          }`}
-                        >
-                          <ResilientImage
-                            src={photo.src}
-                            alt={photo.alt}
-                            fallbackLabel={photo.caption}
-                            draggable={false}
-                            className="w-full h-80 object-cover rounded-md border border-ink pointer-events-none"
-                          />
-                          <figcaption className="font-body text-label-lg text-on-surface uppercase">
-                            {photo.caption}
-                          </figcaption>
-                        </motion.figure>
-                      );
-                    })}
-                  </AnimatePresence>
+                            animate={{
+                              scale: 1 - offset * 0.05,
+                              y: offset * 14,
+                              rotate: offset === 0 ? 0 : offset === 1 ? 3 : -3,
+                              opacity: 1,
+                            }}
+                            exit={
+                              shouldReduceMotion
+                                ? { opacity: 0 }
+                                : { x: 220, opacity: 0, rotate: 8 }
+                            }
+                            drag={isTop && !shouldReduceMotion ? 'x' : false}
+                            dragConstraints={{ left: 0, right: 0 }}
+                            onDragEnd={(_e, info) => {
+                              if (Math.abs(info.offset.x) > 70) {
+                                if (info.offset.x > 0) nextPhoto();
+                                else prevPhoto();
+                              }
+                            }}
+                            onClick={isTop ? nextPhoto : undefined}
+                            className={`absolute inset-0 bg-surface text-on-surface rounded-lg border-2 border-ink p-gutter-md flex flex-col justify-between gap-gutter-sm ${
+                              isTop ? 'cursor-grab active:cursor-grabbing' : ''
+                            }`}
+                          >
+                            <ResilientImage
+                              src={photo.src}
+                              alt={photo.alt}
+                              fallbackLabel={photo.caption}
+                              draggable={false}
+                              className="w-full h-80 object-cover rounded-md border border-ink pointer-events-none"
+                            />
+                            <figcaption className="font-body text-label-lg text-on-surface uppercase">
+                              {photo.caption}
+                            </figcaption>
+                          </motion.figure>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </section>
 
@@ -462,10 +452,10 @@ export default function App() {
           {/* 6. ENDING: Acid lime block, "Next one's on us. Join DataWiz.", big button */}
           <section
             id="join-stage"
-            className="bg-acid-lime text-on-acid-lime py-section px-page-margin"
+            className="bg-acid-lime text-on-acid-lime border-t-4 border-white py-section px-page-margin"
           >
             <div className="max-w-5xl mx-auto flex flex-col items-center text-center gap-gutter-xl">
-              <ChunkyBurst className="w-16 h-16 text-hot-coral" />
+              <ChunkyBurst className="w-16 h-16 text-white" />
 
               <h2 className="font-headline text-display-lg-mobile md:text-display-lg uppercase text-balance text-on-acid-lime">
                 Next one&apos;s on us. Join DataWiz.
@@ -473,13 +463,11 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setJoinModalOpen(true)}
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-full bg-ink text-on-ink border-2 border-ink font-body font-bold transition-transform duration-button-press ease-button-press hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-electric-violet cursor-pointer"
+                onClick={() => scrollToSection('opening-stage')}
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-full bg-white text-[#5818a8] border-2 border-white font-body font-bold transition-transform duration-button-press ease-button-press hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60 cursor-pointer"
               >
                 <Zap className="w-6 h-6 shrink-0" aria-hidden="true" />
-                <span className="font-headline text-headline-md">
-                  {claimedPass ? 'Pass Claimed • See You at NMIT' : 'Join DataWiz'}
-                </span>
+                <span className="font-headline text-headline-md">Join DataWiz</span>
               </button>
             </div>
           </section>
@@ -493,16 +481,6 @@ export default function App() {
           onSelectIndex={(index) =>
             setLightboxState((prev) => (prev ? { ...prev, index } : null))
           }
-          shouldReduceMotion={shouldReduceMotion}
-        />
-
-        {/* Pass Claim Modal */}
-        <JoinPassModal
-          isOpen={joinModalOpen}
-          onClose={() => setJoinModalOpen(false)}
-          claimedPass={claimedPass}
-          onClaimPass={handleClaimPass}
-          onResetPass={handleResetPass}
           shouldReduceMotion={shouldReduceMotion}
         />
       </div>
